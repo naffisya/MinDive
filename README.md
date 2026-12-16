@@ -1,4 +1,4 @@
-# Mindora - Personal Wellbeing Intelligence
+# Mindive - Personal Wellbeing Intelligence
 
 **Pahami pola diri, tingkatkan kesejahteraan.**
 
