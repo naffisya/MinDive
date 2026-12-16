@@ -14,6 +14,7 @@ export type ApiSession = {
     display_name: string;
     email: string;
     role: string;
+    avatar_character?: string;
     onboarding_completed: boolean;
   };
 };

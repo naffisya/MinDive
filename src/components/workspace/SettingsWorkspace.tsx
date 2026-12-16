@@ -2,8 +2,14 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
-import { apiRequest } from '../../lib/api';
+import { apiRequest, readApiSession, saveApiSession } from '../../lib/api';
 import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
+import MoodBlobCharacter, {
+  AVATAR_CHARACTER_OPTIONS,
+  AvatarCharacterPicker,
+  resolveAvatarCharacter,
+  type MoodCharacterVariant,
+} from '../shared/MoodBlobCharacter';
 
 type Profile = {
   display_name: string;
@@ -11,6 +17,7 @@ type Profile = {
   activity_profile: 'student' | 'worker' | 'general' | 'other';
   active_hours: string | null;
   timezone: string;
+  avatar_character?: string;
   privacy_consent_at: string | null;
   ai_data_consent: boolean;
 };
@@ -18,7 +25,14 @@ type Profile = {
 const panelClass = 'rounded-[30px] border border-[#DCE4EF] bg-white p-6 shadow-[0_8px_20px_rgba(15,23,42,0.04)] sm:p-7';
 const fieldClass = 'mt-1 w-full rounded-xl border border-[#DCE4EF] bg-[#F8FAFC] px-3 py-2.5 text-sm text-[#111827] outline-none transition focus:border-[#8062C2] focus:ring-2 focus:ring-[#E8DDFF]';
 
-export default function SettingsWorkspace() {
+export default function SettingsWorkspace({
+  onProfileUpdated,
+}: {
+  onProfileUpdated?: (updated: {
+    display_name: string;
+    avatar_character: MoodCharacterVariant;
+  }) => void;
+} = {}) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -43,6 +57,7 @@ export default function SettingsWorkspace() {
     setError('');
     setNotice('');
     try {
+      const selectedCharacter = resolveAvatarCharacter(profile.avatar_character);
       const updated = await apiRequest<Profile>('/me/profile', {
         method: 'PATCH',
         body: JSON.stringify({
@@ -51,20 +66,42 @@ export default function SettingsWorkspace() {
           activity_profile: profile.activity_profile,
           ...(profile.active_hours ? { active_hours: profile.active_hours } : {}),
           timezone: profile.timezone,
+          avatar_character: selectedCharacter,
         }),
       });
-      setProfile({ ...profile, ...updated });
+      const resolvedCharacter = resolveAvatarCharacter(updated.avatar_character ?? selectedCharacter);
+      setProfile({ ...profile, ...updated, avatar_character: resolvedCharacter });
+      const storedSession = readApiSession();
+      if (storedSession) {
+        saveApiSession({
+          ...storedSession,
+          user: {
+            ...storedSession.user,
+            display_name: updated.display_name,
+            avatar_character: resolvedCharacter,
+          },
+        });
+      }
+      onProfileUpdated?.({
+        display_name: updated.display_name,
+        avatar_character: resolvedCharacter,
+      });
       await apiRequest('/me/consent', {
         method: 'POST',
         body: JSON.stringify({ consent_type: 'ai_data', granted: aiConsent, version: '1.0' }),
       });
-      setNotice('Profil dan preferensi privasi berhasil diperbarui.');
+      setNotice('Profil dan karakter berhasil diperbarui.');
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Perubahan belum dapat disimpan.');
     } finally {
       setBusy(false);
     }
   }
+
+  const activeVariant = resolveAvatarCharacter(profile?.avatar_character);
+  const activeOption =
+    AVATAR_CHARACTER_OPTIONS.find((item) => item.variant === activeVariant) ??
+    AVATAR_CHARACTER_OPTIONS[0];
 
   return (
     <MindiveLoadingTransition
@@ -81,7 +118,28 @@ export default function SettingsWorkspace() {
       {profile && (
         <div className="grid w-full gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
       <form onSubmit={saveProfile} className={panelClass}>
-        <h2 className="font-display text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">Profil</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">Profil & Karakter</h2>
+
+        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[#EAE3FA] bg-[#FAF8FF] p-4">
+          <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${activeOption.tile}`}>
+            <MoodBlobCharacter variant={activeVariant} className="h-12 w-12 object-contain" priority />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold text-[#111827]">{profile.display_name || 'Anggota MinDive'}</p>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Karakter profil aktif: <strong className="text-[#4F319C]">{activeOption.label}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <p className="mb-2 text-xs font-semibold text-[#334155]">Pilih salah satu dari 9 karakter</p>
+          <AvatarCharacterPicker
+            value={activeVariant}
+            onChange={(next) => setProfile({ ...profile, avatar_character: next })}
+          />
+        </div>
+
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-xs font-semibold text-[#334155] sm:col-span-2">Nama panggilan
             <input className={fieldClass} value={profile.display_name} minLength={2} maxLength={40} required onChange={(event) => setProfile({ ...profile, display_name: event.target.value })} />

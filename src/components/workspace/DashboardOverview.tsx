@@ -13,7 +13,7 @@ import {
   YAxis,
 } from 'recharts';
 import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
-import MoodBlobCharacter from '../shared/MoodBlobCharacter';
+import MoodBlobCharacter, { type MoodCharacterVariant } from '../shared/MoodBlobCharacter';
 
 type Insight = {
   id: string;
@@ -44,6 +44,7 @@ type DashboardSummary = {
 
 type DashboardOverviewProps = {
   displayName: string;
+  avatarCharacter?: MoodCharacterVariant;
   summary: DashboardSummary | null;
   recommendations: Recommendation[];
   range: '7' | '14' | '30';
@@ -86,7 +87,7 @@ function ChartEmptyState() {
 }
 
 export default function DashboardOverview({
-  displayName, summary, recommendations, range, todayCheckedIn, loading, onRangeChange,
+  displayName, avatarCharacter = 'calm', summary, recommendations, range, todayCheckedIn, loading, onRangeChange,
   onCheckin, onInsights, onWarnings, onRecovery,
 }: DashboardOverviewProps) {
   const firstName = displayName.trim().split(/\s+/)[0] || 'Teman';
@@ -131,7 +132,7 @@ export default function DashboardOverview({
               <p className="mt-3 text-sm leading-6 text-[#505F76]">{isEmpty ? 'Mulai dengan mencatat kondisi harianmu. MinDive mempelajari catatanmu sendiri dan tidak memberikan diagnosis.' : 'Ringkasan suasana hati, energi, dan istirahatmu berasal dari catatan harian, bukan diagnosis.'}</p>
               {summary.baseline_status !== 'active' && <p className="mt-2 text-xs text-[#505F76]">{summary.consistency.recorded_days} dari {summary.consistency.required_for_active} catatan untuk mengaktifkan data dasar personal.</p>}
             </div>
-            <MoodBlobCharacter className="h-28 w-28 shrink-0 object-contain sm:h-32 sm:w-32" />
+            <MoodBlobCharacter variant={avatarCharacter} className="h-28 w-28 shrink-0 object-contain sm:h-32 sm:w-32" />
           </article>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">

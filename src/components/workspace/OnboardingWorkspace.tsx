@@ -4,6 +4,11 @@ import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { apiRequest } from '../../lib/api';
 import BrandLogo from '../shared/BrandLogo';
+import {
+  AvatarCharacterPicker,
+  resolveAvatarCharacter,
+  type MoodCharacterVariant,
+} from '../shared/MoodBlobCharacter';
 
 type OnboardingProfile = {
   display_name: string;
@@ -40,10 +45,12 @@ function ActivityProfileIcon({ profile }: { profile: OnboardingProfile['activity
 
 export default function OnboardingWorkspace({
   initialName,
+  initialAvatar = 'calm',
   onComplete,
 }: {
   initialName: string;
-  onComplete: (displayName: string) => void;
+  initialAvatar?: MoodCharacterVariant;
+  onComplete: (displayName: string, avatarCharacter: MoodCharacterVariant) => void;
 }) {
   const [profile, setProfile] = useState<OnboardingProfile>({
     display_name: initialName,
@@ -53,6 +60,9 @@ export default function OnboardingWorkspace({
     active_end: '22:00',
     timezone: 'Asia/Jakarta',
   });
+  const [avatarCharacter, setAvatarCharacter] = useState<MoodCharacterVariant>(
+    resolveAvatarCharacter(initialAvatar)
+  );
   const [privacyConsent, setPrivacyConsent] = useState(true);
   const [aiConsent, setAiConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -79,6 +89,7 @@ export default function OnboardingWorkspace({
         method: 'PATCH',
         body: JSON.stringify({
             birth_year: parseInt(profile.birth_year) || null,
+            avatar_character: avatarCharacter,
         }),
       });
       await apiRequest('/onboarding/complete', {
@@ -88,9 +99,10 @@ export default function OnboardingWorkspace({
           activity_profile: profile.activity_profile,
           active_hours: `${profile.active_start}-${profile.active_end}`,
           timezone: profile.timezone,
+          avatar_character: avatarCharacter,
         }),
       });
-      onComplete(profile.display_name.trim());
+      onComplete(profile.display_name.trim(), avatarCharacter);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Onboarding belum dapat diselesaikan.');
     } finally {
@@ -119,6 +131,14 @@ export default function OnboardingWorkspace({
           <div className="space-y-8">
             <section className="space-y-4" aria-labelledby="basic-profile-heading">
               <h2 id="basic-profile-heading" className="text-base font-bold text-[#000000]">Profil Dasar</h2>
+              <div>
+                <p className="mb-2 text-sm font-bold text-[#000000]">Karakter Profil</p>
+                <AvatarCharacterPicker
+                  value={avatarCharacter}
+                  onChange={setAvatarCharacter}
+                  compact
+                />
+              </div>
               <label className="block text-sm font-bold text-[#000000]">
                 Nama panggilan
                 <input className="mt-2 w-full rounded-full border border-[#E2E8F0] bg-[#F8F9FA] px-4 py-3 text-sm font-normal text-[#000000] outline-none transition placeholder:text-[#64748B] focus:border-[#4F319C] focus:ring-2 focus:ring-[#E8DDFF]" value={profile.display_name} minLength={2} maxLength={40} required onChange={(event) => setProfile({ ...profile, display_name: event.target.value })} />
