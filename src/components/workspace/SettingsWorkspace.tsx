@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import { apiRequest, readApiSession, saveApiSession } from '../../lib/api';
 import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
+import { useTheme } from '../shared/ThemeProvider';
 import MoodBlobCharacter, {
   AVATAR_CHARACTER_OPTIONS,
   AvatarCharacterPicker,
@@ -33,6 +34,7 @@ export default function SettingsWorkspace({
     avatar_character: MoodCharacterVariant;
   }) => void;
 } = {}) {
+  const { theme, setTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [aiConsent, setAiConsent] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -164,20 +166,64 @@ export default function SettingsWorkspace({
         <button type="submit" disabled={busy} className="mt-5 rounded-full bg-[#4F319C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3E267F] disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Menyimpan…' : 'Simpan perubahan'}</button>
       </form>
 
-      <section className={panelClass}>
-        <h2 className="font-display text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">Privasi</h2>
-        <p className="mt-3 text-sm leading-6 text-[#64748B]">
-          Persetujuan penggunaan data oleh AI Companion bersifat opsional. Jika dimatikan, Companion hanya menjawab pertanyaan umum.
-        </p>
-        <label className="mt-5 flex items-start gap-3 rounded-2xl border border-[#E5EAF2] bg-[#F8FAFC] p-4 text-sm leading-6 text-[#334155]">
-          <input className="mt-1 h-4 w-4 shrink-0 accent-[#4F319C]" type="checkbox" checked={aiConsent} onChange={(event) => setAiConsent(event.target.checked)} />
-          <span>Izinkan AI Companion menggunakan wawasan dan pengingat saya.</span>
-        </label>
-        <p className="mt-4 text-xs leading-5 text-[#64748B]">
-          {profile.privacy_consent_at ? `Persetujuan privasi tercatat ${new Date(profile.privacy_consent_at).toLocaleDateString('id-ID')}.` : 'Persetujuan privasi belum tercatat.'}
-        </p>
-        <Link href="/privacy" className="mt-4 inline-flex rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-sm font-semibold text-[#4F319C] transition hover:bg-[#F8FAFC]">Baca Kebijakan Privasi</Link>
-      </section>
+      <div className="space-y-5">
+        <section className={panelClass}>
+          <h2 className="font-display text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">Tampilan</h2>
+          <p className="mt-2 text-sm leading-6 text-[#64748B]">
+            Pilih mode terang atau gelap sesuai kenyamanan matamu.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Pilih tema tampilan">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === 'light'}
+              onClick={() => setTheme('light')}
+              className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-3 text-xs font-semibold transition ${
+                theme === 'light'
+                  ? 'border-[#4F319C] bg-[#F5EEFF] text-[#21005E]'
+                  : 'border-[#DCE4EF] bg-[#F8FAFC] text-[#475569] hover:border-[#A78BFA]'
+              }`}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span>Mode Terang</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={theme === 'dark'}
+              onClick={() => setTheme('dark')}
+              className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-3 text-xs font-semibold transition ${
+                theme === 'dark'
+                  ? 'border-[#4F319C] bg-[#F5EEFF] text-[#21005E]'
+                  : 'border-[#DCE4EF] bg-[#F8FAFC] text-[#475569] hover:border-[#A78BFA]'
+              }`}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span>Mode Gelap</span>
+            </button>
+          </div>
+        </section>
+
+        <section className={panelClass}>
+          <h2 className="font-display text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">Privasi</h2>
+          <p className="mt-3 text-sm leading-6 text-[#64748B]">
+            Persetujuan penggunaan data oleh AI Companion bersifat opsional. Jika dimatikan, Companion hanya menjawab pertanyaan umum.
+          </p>
+          <label className="mt-5 flex items-start gap-3 rounded-2xl border border-[#E5EAF2] bg-[#F8FAFC] p-4 text-sm leading-6 text-[#334155]">
+            <input className="mt-1 h-4 w-4 shrink-0 accent-[#4F319C]" type="checkbox" checked={aiConsent} onChange={(event) => setAiConsent(event.target.checked)} />
+            <span>Izinkan AI Companion menggunakan wawasan dan pengingat saya.</span>
+          </label>
+          <p className="mt-4 text-xs leading-5 text-[#64748B]">
+            {profile.privacy_consent_at ? `Persetujuan privasi tercatat ${new Date(profile.privacy_consent_at).toLocaleDateString('id-ID')}.` : 'Persetujuan privasi belum tercatat.'}
+          </p>
+          <Link href="/privacy" className="mt-4 inline-flex rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-sm font-semibold text-[#4F319C] transition hover:bg-[#F8FAFC]">Baca Kebijakan Privasi</Link>
+        </section>
+      </div>
         </div>
       )}
     </MindiveLoadingTransition>

@@ -6,6 +6,7 @@ import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import AdminWorkspace from '../admin/AdminWorkspace';
 import BrandLogo from '../shared/BrandLogo';
 import MindiveLoadingScreen, { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
+import { ThemeToggle } from '../shared/ThemeProvider';
 import MoodBlobCharacter, {
   AVATAR_CHARACTER_OPTIONS,
   AvatarCharacterPicker,
@@ -270,10 +271,13 @@ function AuthPanel({ onAuthenticated, initialMode }: { onAuthenticated: (session
 
           {/* Left Side: Mascot & Branding */}
           <aside className="lg:col-span-5 bg-[#F5EEFF] p-8 flex flex-col justify-between gap-8 border-b lg:border-b-0 lg:border-r border-[#A78BFA]/20">
-            <Link href="/" className="flex items-center gap-2.5 w-fit rounded-full focus:outline-none focus:ring-2 focus:ring-[#4F319C]">
-              <BrandLogo className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg text-[#21005E]">MinDive</span>
-            </Link>
+            <div className="flex items-center justify-between gap-3">
+              <Link href="/" className="flex items-center gap-2.5 w-fit rounded-full focus:outline-none focus:ring-2 focus:ring-[#4F319C]">
+                <BrandLogo className="h-10 w-10 object-contain" />
+                <span className="font-bold text-lg text-[#21005E]">MinDive</span>
+              </Link>
+              <ThemeToggle compact />
+            </div>
 
             <div className="flex flex-col items-center text-center my-auto py-6">
               <MoodBlobCharacter
@@ -854,27 +858,30 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] p-3">
-          <button
-            type="button"
-            onClick={() => navigateTo('settings')}
-            className="flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
-          >
-            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${sidebarTile}`}>
-              <MoodBlobCharacter variant={sidebarAvatar} className="h-8 w-8 object-contain" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-semibold text-[#111827]">
-                {session ? session.user.display_name : 'MinDive'}
+        <div className="space-y-2.5">
+          <ThemeToggle className="w-full justify-center" />
+          <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] p-3">
+            <button
+              type="button"
+              onClick={() => navigateTo('settings')}
+              className="flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
+            >
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${sidebarTile}`}>
+                <MoodBlobCharacter variant={sidebarAvatar} className="h-8 w-8 object-contain" />
               </span>
-              <span className="block text-[10px] text-[#64748B]">
-                {session ? (summary ? `Data dasar personal · ${summary.streak} hari beruntun` : 'Anggota MinDive') : 'Memeriksa sesi…'}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-semibold text-[#111827]">
+                  {session ? session.user.display_name : 'MinDive'}
+                </span>
+                <span className="block text-[10px] text-[#64748B]">
+                  {session ? (summary ? `Data dasar personal · ${summary.streak} hari beruntun` : 'Anggota MinDive') : 'Memeriksa sesi…'}
+                </span>
               </span>
-            </span>
-          </button>
-          {session && (
-            <button type="button" onClick={() => void logout()} disabled={busy} aria-label={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} title={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} className="text-xs text-[#64748B] hover:text-[#4F319C]">↗</button>
-          )}
+            </button>
+            {session && (
+              <button type="button" onClick={() => void logout()} disabled={busy} aria-label={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} title={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} className="text-xs text-[#64748B] hover:text-[#4F319C]">↗</button>
+            )}
+          </div>
         </div>
       </aside>
 
@@ -885,9 +892,12 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
               <BrandLogo className="h-9 w-9 shrink-0 object-contain" />
               <span className="font-display text-lg font-bold">MinDive</span>
             </a>
-            {session && (
-              <button type="button" onClick={() => void logout()} disabled={busy} className="rounded-full border border-[#DFE5EF] bg-white px-3 py-2 text-xs text-[#475569]">{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</button>
-            )}
+            <div className="flex items-center gap-2">
+              <ThemeToggle compact />
+              {session && (
+                <button type="button" onClick={() => void logout()} disabled={busy} className="rounded-full border border-[#DFE5EF] bg-white px-3 py-2 text-xs text-[#475569]">{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</button>
+              )}
+            </div>
           </header>
 
           {view !== 'dashboard' && view !== 'check-in' && view !== 'insights' && view !== 'recovery' && view !== 'warnings' && view !== 'reflection' && (
@@ -1020,7 +1030,7 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
               message={bootMessage}
               submessage={bootSubmessage}
             >
-              {!isBootLoading && session ? <CompanionWorkspace /> : null}
+              {!isBootLoading && session ? <CompanionWorkspace avatarCharacter={sidebarAvatar} /> : null}
             </MindiveLoadingTransition>
           )}
 
@@ -1081,7 +1091,9 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
           );
         })}
       </nav>
-      {view !== 'companion' && !isBootLoading && session && <FloatingCompanion previewOnly={previewMode} />}
+      {view !== 'companion' && !isBootLoading && session && (
+        <FloatingCompanion previewOnly={previewMode} avatarCharacter={sidebarAvatar} />
+      )}
     </main>
   );
 }

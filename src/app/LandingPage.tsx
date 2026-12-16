@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import BrandLogo from '../components/shared/BrandLogo';
 import MoodBlobCharacter from '../components/shared/MoodBlobCharacter';
+import { ThemeToggle } from '../components/shared/ThemeProvider';
 
 interface LandingProps {
   onStartCheckIn?: () => void;
@@ -83,6 +84,7 @@ export default function LandingPage({
           </nav>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle compact />
             <button
               type="button"
               onClick={handleOpenWebApp}

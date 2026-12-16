@@ -18,10 +18,7 @@ body {
   margin: 0;
   font-family: var(--font-display), Arial, sans-serif;
   color-scheme: light;
-}
-
-:root {
-  color-scheme: light;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 .auth-screen,
@@ -31,7 +28,10 @@ body {
   background-image: radial-gradient(460px circle at var(--pointer-x, 50%) var(--pointer-y, 30%), rgba(167, 139, 250, 0.11), transparent 70%), radial-gradient(ellipse at 50% 25%, rgba(167, 139, 250, 0.06), transparent 55%);
 }
 
-.auth-ambient { z-index: -1; }
+.auth-ambient {
+  z-index: -1;
+}
+
 .auth-orb {
   position: absolute;
   width: 24rem;
@@ -40,15 +40,27 @@ body {
   filter: blur(80px);
   opacity: .34;
 }
-.auth-orb-purple { top: -8rem; left: -8rem; background: rgba(167,139,250,.28); }
-.auth-orb-orange { right: -8rem; bottom: -7rem; background: rgba(251,146,60,.2); }
+
+.auth-orb-purple {
+  top: -8rem;
+  left: -8rem;
+  background: rgba(167, 139, 250, .28);
+}
+
+.auth-orb-orange {
+  right: -8rem;
+  bottom: -7rem;
+  background: rgba(251, 146, 60, .2);
+}
+
 .auth-card,
 .workspace-panel,
 .service-status {
   position: relative;
   overflow: hidden;
-  transition: border-color 180ms cubic-bezier(.2,0,0,1), transform 180ms cubic-bezier(.2,0,0,1);
+  transition: border-color 180ms cubic-bezier(.2, 0, 0, 1), transform 180ms cubic-bezier(.2, 0, 0, 1);
 }
+
 .auth-card::before,
 .workspace-panel::before,
 .service-status::before {
@@ -57,7 +69,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: radial-gradient(320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), rgba(167,139,250,.65), rgba(244,114,182,.18) 45%, transparent 72%);
+  background: radial-gradient(320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), rgba(167, 139, 250, .65), rgba(244, 114, 182, .18) 45%, transparent 72%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -66,13 +78,27 @@ body {
   opacity: 0;
   transition: opacity 320ms ease;
 }
+
 .auth-card:hover::before,
 .workspace-panel:hover::before,
-.service-status:hover::before { opacity: 1; }
-.auth-mascot { animation: mascotFloat 4s ease-in-out infinite; }
+.service-status:hover::before {
+  opacity: 1;
+}
+
+.auth-mascot {
+  animation: mascotFloat 4s ease-in-out infinite;
+}
+
 @keyframes mascotFloat {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-4px) scale(1.03); }
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
 }
 
 /* Mindive Smooth Orbit Loading Animations */
@@ -80,63 +106,397 @@ body {
   animation: mindiveEnter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
+
 .mindive-orbit {
   animation: mindiveOrbit 30s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
 }
+
 .mindive-counter-orbit {
   animation: mindiveCounterOrbit 30s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
 }
+
 .mindive-pulse-ring {
   animation: mindivePulseRing 7s ease-in-out infinite;
   will-change: transform, opacity;
 }
-.mindive-dot-1 { animation: mindiveDotPulse 3.2s ease-in-out infinite 0s; }
-.mindive-dot-2 { animation: mindiveDotPulse 3.2s ease-in-out infinite 0.55s; }
-.mindive-dot-3 { animation: mindiveDotPulse 3.2s ease-in-out infinite 1.1s; }
+
+.mindive-dot-1 {
+  animation: mindiveDotPulse 3.2s ease-in-out infinite 0s;
+}
+
+.mindive-dot-2 {
+  animation: mindiveDotPulse 3.2s ease-in-out infinite 0.55s;
+}
+
+.mindive-dot-3 {
+  animation: mindiveDotPulse 3.2s ease-in-out infinite 1.1s;
+}
+
 .mindive-shimmer {
-  background-image: linear-gradient(
-    90deg,
-    #A78BFA 0%,
-    #FDE68A 16.66%,
-    #FB923C 33.33%,
-    #A78BFA 50%,
-    #FDE68A 66.66%,
-    #FB923C 83.33%,
-    #A78BFA 100%
-  );
+  background-image: linear-gradient(90deg,
+      #A78BFA 0%,
+      #FDE68A 16.66%,
+      #FB923C 33.33%,
+      #A78BFA 50%,
+      #FDE68A 66.66%,
+      #FB923C 83.33%,
+      #A78BFA 100%);
   animation: mindiveShimmer 7s linear infinite;
   will-change: transform;
 }
 
 @keyframes mindiveEnter {
-  0% { opacity: 0; transform: scale(0.985); }
-  100% { opacity: 1; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
+
 @keyframes mindiveOrbit {
-  0% { transform: rotate(0deg) translateZ(0); }
-  100% { transform: rotate(360deg) translateZ(0); }
+  0% {
+    transform: rotate(0deg) translateZ(0);
+  }
+
+  100% {
+    transform: rotate(360deg) translateZ(0);
+  }
 }
+
 @keyframes mindiveCounterOrbit {
-  0% { transform: rotate(0deg) translateZ(0); }
-  100% { transform: rotate(-360deg) translateZ(0); }
+  0% {
+    transform: rotate(0deg) translateZ(0);
+  }
+
+  100% {
+    transform: rotate(-360deg) translateZ(0);
+  }
 }
+
 @keyframes mindivePulseRing {
-  0%, 100% { transform: scale(0.97); opacity: 0.5; }
-  50% { transform: scale(1.03); opacity: 0.8; }
+
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.03);
+    opacity: 0.8;
+  }
 }
+
 @keyframes mindiveDotPulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.35; }
-  50% { transform: scale(1.08); opacity: 1; }
+
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.35;
+  }
+
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
 }
+
 @keyframes mindiveShimmer {
-  0% { transform: translateX(0%) translateZ(0); }
-  100% { transform: translateX(-50%) translateZ(0); }
+  0% {
+    transform: translateX(0%) translateZ(0);
+  }
+
+  100% {
+    transform: translateX(-50%) translateZ(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+ * MinDive Dark Mode Theme Palette
+ * ========================================================================== */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0D0B14;
+  color: #F5F3FF;
+  color-scheme: dark;
+}
+
+html.dark .auth-screen,
+html.dark .workspace-screen,
+html.dark .landing-screen {
+  background-color: #0D0B14;
+  background-image:
+    radial-gradient(460px circle at var(--pointer-x, 50%) var(--pointer-y, 30%), rgba(139, 92, 246, 0.14), transparent 70%),
+    radial-gradient(ellipse at 50% 25%, rgba(139, 92, 246, 0.08), transparent 55%);
+}
+
+/* Canvas backgrounds */
+html.dark .bg-\[\#FAF9FC\],
+html.dark .bg-\[\#F8F9FA\] {
+  background-color: #0D0B14;
+}
+
+/* Elevated surfaces (preserve translucent glass pills like bg-white/10 on gradient cards) */
+html.dark .bg-white {
+  background-color: #161324;
+}
+
+html.dark .bg-white\/95 {
+  background-color: rgba(22, 19, 36, 0.95);
+}
+
+html.dark .bg-white\/90 {
+  background-color: rgba(22, 19, 36, 0.9);
+}
+
+/* Secondary nested cards, tiles, and inputs */
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-\[\#F7F8FA\],
+html.dark .bg-\[\#FAFAFC\],
+html.dark .bg-\[\#F8F9FB\],
+html.dark .bg-\[\#EDF0F5\],
+html.dark .bg-\[\#F1F5F9\] {
+  background-color: #1C182E;
+}
+
+/* Soft lavender brand surfaces */
+html.dark .bg-\[\#F5EEFF\],
+html.dark .bg-\[\#F7F3FF\],
+html.dark .bg-\[\#F4EEFF\],
+html.dark .bg-\[\#F3EDFF\],
+html.dark .bg-\[\#F0E8FF\],
+html.dark .bg-\[\#FAF7FF\],
+html.dark .bg-\[\#FAF8FF\],
+html.dark .bg-\[\#EBDDFF\],
+html.dark .bg-\[\#EDE9FE\],
+html.dark .bg-\[\#EAE3FA\],
+html.dark .bg-\[\#E9DEFF\],
+html.dark .bg-\[\#F5F3FA\] {
+  background-color: #241D3D;
+}
+
+html.dark .from-\[\#F7F3FF\] {
+  --tw-gradient-from: #241D3D var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(36 29 61 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+html.dark .to-white {
+  --tw-gradient-to: #161324 var(--tw-gradient-to-position);
+}
+
+/* Pastel mood tiles and status badges */
+html.dark .bg-\[\#FFF0C7\],
+html.dark .bg-\[\#FFF7D6\],
+html.dark .bg-amber-50,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+html.dark .bg-\[\#FFECE3\],
+html.dark .bg-\[\#FFF0E7\],
+html.dark .bg-\[\#FFF1E8\] {
+  background-color: rgba(251, 146, 60, 0.16);
+}
+
+html.dark .bg-\[\#EAF1FF\] {
+  background-color: rgba(96, 165, 250, 0.16);
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-100,
+html.dark .bg-green-50 {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.16);
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-200 {
+  background-color: #26213B;
+}
+
+/* Typography */
+html.dark .text-black,
+html.dark .text-\[\#000000\],
+html.dark .text-\[\#111827\],
+html.dark .text-\[\#172033\],
+html.dark .text-\[\#1B1438\],
+html.dark .text-\[\#1F2937\] {
+  color: #F5F3FF;
+}
+
+html.dark .text-\[\#334155\],
+html.dark .text-\[\#475569\],
+html.dark .text-\[\#4B5563\],
+html.dark .text-\[\#505F76\],
+html.dark .text-\[\#52627A\],
+html.dark .text-\[\#5B527A\],
+html.dark .text-slate-700 {
+  color: #CBD5E1;
+}
+
+html.dark .text-\[\#64748B\],
+html.dark .text-\[\#718096\],
+html.dark .text-\[\#7A8496\],
+html.dark .text-slate-600 {
+  color: #94A3B8;
+}
+
+html.dark .text-\[\#21005E\],
+html.dark .text-\[\#2E1065\],
+html.dark .text-\[\#351477\],
+html.dark .text-\[\#4F319C\],
+html.dark .text-\[\#5B4591\],
+html.dark .text-\[\#6D28D9\] {
+  color: #C4B5FD;
+}
+
+html.dark .text-\[\#44220B\],
+html.dark .text-\[\#542D15\],
+html.dark .text-\[\#795900\],
+html.dark .text-\[\#9A4A00\],
+html.dark .text-\[\#B45309\],
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #FDE68A;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-800,
+html.dark .text-green-700,
+html.dark .text-green-800 {
+  color: #6EE7B7;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #FCA5A5;
+}
+
+/* Borders */
+html.dark .border-\[\#E2E8F0\],
+html.dark .border-\[\#DCE4EF\],
+html.dark .border-\[\#DFE5EF\],
+html.dark .border-\[\#E5EAF2\],
+html.dark .border-\[\#E5E7EB\],
+html.dark .border-\[\#E9E4F5\],
+html.dark .border-\[\#E5E1EC\],
+html.dark .border-\[\#ECE9F3\]\/50,
+html.dark .border-\[\#CBD5E1\] {
+  border-color: #2D2647;
+}
+
+html.dark .border-\[\#DDCEFF\],
+html.dark .border-\[\#D8C8F5\],
+html.dark .border-\[\#D4C5F9\],
+html.dark .border-\[\#E5DCFA\],
+html.dark .border-\[\#EAE3FA\],
+html.dark .border-\[\#DED1FA\],
+html.dark .border-\[\#C7B3F7\],
+html.dark .border-\[\#A78BFA\] {
+  border-color: #463578;
+}
+
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+html.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+html.dark .border-green-200 {
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+html.dark .border-red-200 {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+/* Hover utilities */
+html.dark .hover\:bg-white:hover,
+html.dark .group:hover .group-hover\:bg-white {
+  background-color: #211C35;
+}
+
+html.dark .hover\:bg-\[\#F8F9FA\]:hover,
+html.dark .hover\:bg-\[\#F8FAFC\]:hover,
+html.dark .hover\:bg-\[\#F5F3FA\]:hover {
+  background-color: #211C35;
+}
+
+html.dark .hover\:bg-\[\#F5EEFF\]:hover,
+html.dark .hover\:bg-\[\#F0E8FF\]:hover,
+html.dark .hover\:bg-\[\#DCC7FF\]:hover {
+  background-color: #2E2550;
+}
+
+html.dark .hover\:bg-emerald-50:hover {
+  background-color: rgba(16, 185, 129, 0.24);
+}
+
+html.dark .hover\:bg-red-50:hover {
+  background-color: rgba(239, 68, 68, 0.24);
+}
+
+html.dark .hover\:text-\[\#111827\]:hover,
+html.dark .hover\:text-\[\#21005E\]:hover,
+html.dark .hover\:text-\[\#4F319C\]:hover,
+html.dark .group:hover .group-hover\:text-\[\#4F319C\] {
+  color: #DDD6FE;
+}
+
+/* Form controls */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #F5F3FF;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94A3B8;
+}
+
+/* Recharts dark mode */
+html.dark .recharts-cartesian-grid line {
+  stroke: #2D2647;
+}
+
+html.dark .recharts-text {
+  fill: #94A3B8;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #161324 !important;
+  border-color: #463578 !important;
+  color: #F5F3FF !important;
 }

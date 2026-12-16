@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { apiRequest } from '../../lib/api';
 import BrandLogo from '../shared/BrandLogo';
+import { ThemeToggle } from '../shared/ThemeProvider';
 import {
   AvatarCharacterPicker,
   resolveAvatarCharacter,
@@ -119,7 +120,10 @@ export default function OnboardingWorkspace({
               <BrandLogo className="h-8 w-8 object-contain" />
               <span className="text-lg font-bold text-[#21005E]">MinDive</span>
             </Link>
-            <span className="rounded-full bg-[#F5EEFF] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#21005E]">PENGATURAN AWAL</span>
+            <div className="flex items-center gap-2">
+              <ThemeToggle compact />
+              <span className="rounded-full bg-[#F5EEFF] px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-[#21005E]">PENGATURAN AWAL</span>
+            </div>
           </div>
           <div>
             <h1 className="text-[32px] font-extrabold leading-tight tracking-tight text-[#000000] sm:text-4xl lg:text-[42px]">Sesuaikan Data Dasar Personal</h1>
