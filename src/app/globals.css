@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-display), Arial, sans-serif;
+  color-scheme: light;
+}
+
+:root {
+  color-scheme: light;
+}
+
+.auth-screen,
+.workspace-screen,
+.landing-screen {
+  isolation: isolate;
+  background-image: radial-gradient(460px circle at var(--pointer-x, 50%) var(--pointer-y, 30%), rgba(167, 139, 250, 0.11), transparent 70%), radial-gradient(ellipse at 50% 25%, rgba(167, 139, 250, 0.06), transparent 55%);
+}
+
+.auth-ambient { z-index: -1; }
+.auth-orb {
+  position: absolute;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: .34;
+}
+.auth-orb-purple { top: -8rem; left: -8rem; background: rgba(167,139,250,.28); }
+.auth-orb-orange { right: -8rem; bottom: -7rem; background: rgba(251,146,60,.2); }
+.auth-card,
+.workspace-panel,
+.service-status {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 180ms cubic-bezier(.2,0,0,1), transform 180ms cubic-bezier(.2,0,0,1);
+}
+.auth-card::before,
+.workspace-panel::before,
+.service-status::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), rgba(167,139,250,.65), rgba(244,114,182,.18) 45%, transparent 72%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.auth-card:hover::before,
+.workspace-panel:hover::before,
+.service-status:hover::before { opacity: 1; }
+.auth-mascot { animation: mascotFloat 4s ease-in-out infinite; }
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
