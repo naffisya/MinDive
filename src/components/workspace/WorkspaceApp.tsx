@@ -1591,7 +1591,7 @@ function WarningWorkspace({
   };
 
   const recordedDays = baselineCoverage?.sample_size ?? summary?.consistency.recorded_days ?? 0;
-  const requiredForActive = baselineCoverage?.required_for_active ?? summary?.consistency.required_for_active ?? 14;
+  const requiredForActive = baselineCoverage?.required_for_active ?? summary?.consistency.required_for_active ?? 7;
   const coverageStatus = baselineCoverage?.status ?? summary?.baseline_status ?? 'insufficient_data';
   const remainingDays = Math.max(0, requiredForActive - recordedDays);
   const progressPct = Math.max(0, Math.min(100, Math.round((recordedDays / Math.max(1, requiredForActive)) * 100)));
@@ -1615,7 +1615,7 @@ function WarningWorkspace({
       }>('/analysis/run', { method: 'POST', body: JSON.stringify({ force: true }) });
       await refresh();
       if (result.baseline_status !== 'active') {
-        return `Evaluasi selesai (${result.sample_size}/14 hari). Pengingat Dini aktif setelah baseline mencapai 14 hari.`;
+        return `Evaluasi selesai (${result.sample_size}/${requiredForActive} hari). Pengingat Dini aktif setelah baseline mencapai ${requiredForActive} hari.`;
       }
       if (result.warnings_created > 0) {
         return `Evaluasi selesai: ${result.warnings_created} pengingat pola terdeteksi.`;
@@ -1687,7 +1687,7 @@ function WarningWorkspace({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-[#EAE3FA] bg-white p-3.5 text-xs">
-            <p className="font-bold text-[#4F319C]">1. Baseline ≥ 14 hari</p>
+            <p className="font-bold text-[#4F319C]">1. Baseline ≥ {requiredForActive} hari</p>
             <p className="mt-1 leading-5 text-[#64748B]">Menghitung median dan rentang normal personal untuk mood, energi, stres, dan durasi tidur.</p>
           </div>
           <div className="rounded-2xl border border-[#EAE3FA] bg-white p-3.5 text-xs">
