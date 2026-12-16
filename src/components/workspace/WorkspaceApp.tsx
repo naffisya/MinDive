@@ -437,14 +437,28 @@ function CheckinEditor({ item, onSave, onCancel, busy }: {
   );
 }
 
+function cleanAiText(text: string): string {
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s*\*\s+/gm, '- ')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/\*\*([\s\S]+?)\*\*/g, '$1')
+    .replace(/__([\s\S]+?)__/g, '$1')
+    .replace(/\*([^*\n]+)\*/g, '$1')
+    .replace(/[*`]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
   const router = useRouter();
   const [session, setSession] = useState<ApiSession | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
   const [previewInitialized, setPreviewInitialized] = useState(false);
-  const [range, setRange] = useState<'7' | '14' | '30'>('14');
+  const [range, setRange] = useState<'7' | '14' | '30'>('7');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [rangeLoading, setRangeLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
@@ -725,14 +739,14 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
     setRange(nextRange);
     if (previewMode) return;
 
-    setLoading(true);
+    setRangeLoading(true);
     setError('');
     try {
       setSummary(await apiRequest<DashboardSummary>(`/dashboard/summary?range=${nextRange}`));
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {
-      setLoading(false);
+      setRangeLoading(false);
     }
   }
   const pageTitles: Partial<Record<WorkspaceView, string>> = {
@@ -851,23 +865,12 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
           </nav>
         </div>
 
-        <div className="space-y-2.5">
-          {session && (
-            <button
-              type="button"
-              onClick={() => void logout()}
-              disabled={busy}
-              className="flex w-full items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-xs font-semibold text-[#52627A] transition hover:bg-[#F8F9FA] hover:text-[#4F319C] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <span>{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-          )}
-          <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] p-3">
+        <div className="space-y-2.5 border-t border-[#ECE9F3] pt-4">
+          <div className="rounded-2xl border border-[#E5EAF2] bg-[#F8FAFC] p-3">
             <button
               type="button"
               onClick={() => navigateTo('settings')}
-              className="flex min-w-0 flex-1 items-center gap-3 text-left focus:outline-none"
+              className="flex w-full min-w-0 items-center gap-3 text-left focus:outline-none"
             >
               <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${sidebarTile}`}>
                 <MoodBlobCharacter variant={sidebarAvatar} className="h-8 w-8 object-contain" />
@@ -881,6 +884,33 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
                 </span>
               </span>
             </button>
+
+            {session && (
+              <div className="mt-2.5 border-t border-[#E5EAF2] pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  disabled={busy}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#52627A] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </aside>
@@ -894,7 +924,28 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
             </a>
             <div className="flex items-center gap-2">
               {session && (
-                <button type="button" onClick={() => void logout()} disabled={busy} className="rounded-full border border-[#DFE5EF] bg-white px-3 py-2 text-xs text-[#475569]">{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</button>
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  disabled={busy}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFE5EF] bg-white px-3.5 py-2 text-xs font-semibold text-[#475569] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</span>
+                </button>
               )}
             </div>
           </header>
@@ -931,6 +982,7 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
               summary={summary}
               recommendations={recommendations}
               range={range}
+              rangeLoading={rangeLoading}
               todayCheckedIn={checkins.some((item) => item.checkin_date === localDate())}
               loading={isBootLoading || loading}
               onRangeChange={(nextRange) => void changeRange(nextRange)}
@@ -1495,7 +1547,7 @@ function InsightWorkspace({
   const severity = latest?.severity ?? 'moderate';
 
   // Cast latest to any or add a local check to fix the TS error if I can't update the type definition easily
-  const explanation = (latest as any)?.explanation || latest?.summary || '';
+  const explanation = cleanAiText(String((latest as any)?.explanation || latest?.summary || ''));
 
   return (
     <div className="space-y-7">
@@ -1533,7 +1585,7 @@ function InsightWorkspace({
         </section>
         <section className="flex min-h-[300px] flex-col rounded-[26px] border border-[#FB923C] bg-[#FFF0E7] p-6 sm:p-7"><header className="flex items-center justify-between gap-3"><h2 className="font-bold text-[#44220B]"><span className="mr-2 text-amber-700">⚠</span>{severity === 'high' ? 'Risiko kelelahan' : 'Sinyal kesejahteraan'}</h2><span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-amber-800">{latest?.severity === 'high' ? 'TINGGI' : latest?.severity === 'moderate' ? 'SEDANG' : latest?.severity === 'low' ? 'RENDAH' : 'POLA'}</span></header><p className="mt-8 flex-1 text-sm leading-6 text-[#542D15]">{latest?.summary ?? (insights.length === 0 ? 'Belum ada peringatan pola. Terus catat kondisi harian agar perubahan terhadap data dasarmu dapat dikenali.' : 'Catatan terbarumu sedang dibandingkan dengan data dasar personal.')}</p><div className="flex flex-wrap items-center justify-between gap-3"><button className="rounded-full bg-[#A34B00] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#853E00]" onClick={() => latest && void perform(async () => { const detail = await apiRequest<InsightDetail>(`/insights/${latest.id}`); setSelectedInsight(detail); }, 'Detail insight berhasil dimuat.')}>{latest ? 'Lihat insight' : 'Susun data dasar'}</button><span className="text-[11px] text-[#9A4A00]">Berdasarkan pengamatan, bukan diagnosis</span></div></section>
       </div>
-      {insights.length > 0 && <section className="rounded-[26px] border border-[#DCE4EF] bg-white p-6"><h2 className="text-lg font-bold">Riwayat pola personal</h2><div className="mt-4 grid gap-3 md:grid-cols-2">{insights.map((item) => <button key={item.id} className="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFC] p-4 text-left hover:border-[#A78BFA]" onClick={() => void perform(async () => { const detail = await apiRequest<InsightDetail>(`/insights/${item.id}`); setSelectedInsight(detail); })}><div className="flex justify-between gap-2"><strong className="capitalize">{item.insight_type.replaceAll('_', ' ')}</strong><span className="text-xs uppercase text-[#64748B]">{item.severity === 'high' ? 'tinggi' : item.severity === 'moderate' ? 'sedang' : item.severity === 'low' ? 'rendah' : item.severity}</span></div><p className="mt-2 text-sm text-[#52627A]">{item.summary}</p><p className="mt-2 text-xs text-[#64748B]">{item.period.start} – {item.period.end} · {item.sample_size} catatan</p></button>)}</div>{selectedInsight && <div className="mt-5 rounded-2xl bg-[#F7F4FB] p-5"><h3 className="font-bold">Detail insight</h3><p className="mt-2 text-sm leading-6">{selectedInsight.explanation || selectedInsight.summary}</p><p className="mt-3 text-xs text-[#64748B]">{selectedInsight.disclaimer}</p>{selectedInsight.recommendations.map(item => <article key={item.recommendation_type} className="mt-3 rounded-xl bg-white p-4"><h4 className="font-semibold">{item.title}</h4><p className="mt-1 text-sm text-[#52627A]">{item.description}</p><button className="mt-3 text-sm font-semibold text-[#4F319C]" disabled={busy} onClick={() => void perform(async () => { await apiRequest('/recovery/plans', { method: 'POST', body: JSON.stringify({ insight_id: selectedInsight.id, recommendation_type: item.recommendation_type }) }); await refresh(); }, 'Rekomendasi ditambahkan ke rencana pemulihan.')}>Buat rencana pemulihan</button></article>)}</div>}</section>}
+      {insights.length > 0 && <section className="rounded-[26px] border border-[#DCE4EF] bg-white p-6"><h2 className="text-lg font-bold">Riwayat pola personal</h2><div className="mt-4 grid gap-3 md:grid-cols-2">{insights.map((item) => <button key={item.id} className="rounded-2xl border border-[#E5E7EB] bg-[#FAFAFC] p-4 text-left hover:border-[#A78BFA]" onClick={() => void perform(async () => { const detail = await apiRequest<InsightDetail>(`/insights/${item.id}`); setSelectedInsight(detail); })}><div className="flex justify-between gap-2"><strong className="capitalize">{item.insight_type.replaceAll('_', ' ')}</strong><span className="text-xs uppercase text-[#64748B]">{item.severity === 'high' ? 'tinggi' : item.severity === 'moderate' ? 'sedang' : item.severity === 'low' ? 'rendah' : item.severity}</span></div><p className="mt-2 text-sm text-[#52627A]">{item.summary}</p><p className="mt-2 text-xs text-[#64748B]">{item.period.start} – {item.period.end} · {item.sample_size} catatan</p></button>)}</div>{selectedInsight && <div className="mt-5 rounded-2xl bg-[#F7F4FB] p-5"><h3 className="font-bold">Detail insight</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6">{cleanAiText(selectedInsight.explanation || selectedInsight.summary)}</p><p className="mt-3 text-xs text-[#64748B]">{selectedInsight.disclaimer}</p>{selectedInsight.recommendations.map(item => <article key={item.recommendation_type} className="mt-3 rounded-xl bg-white p-4"><h4 className="font-semibold">{item.title}</h4><p className="mt-1 text-sm text-[#52627A]">{item.description}</p><button className="mt-3 text-sm font-semibold text-[#4F319C]" disabled={busy} onClick={() => void perform(async () => { await apiRequest('/recovery/plans', { method: 'POST', body: JSON.stringify({ insight_id: selectedInsight.id, recommendation_type: item.recommendation_type }) }); await refresh(); }, 'Rekomendasi ditambahkan ke rencana pemulihan.')}>Buat rencana pemulihan</button></article>)}</div>}</section>}
     </div>
   );
 }

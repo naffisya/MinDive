@@ -18,6 +18,19 @@ import MoodBlobCharacter, {
 } from '../shared/MoodBlobCharacter';
 
 type Message = { role: 'user' | 'assistant'; message: string };
+
+function cleanAiDisplayText(text: string): string {
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s*\*\s+/gm, '- ')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/\*\*([\s\S]+?)\*\*/g, '$1')
+    .replace(/__([\s\S]+?)__/g, '$1')
+    .replace(/\*([^*\n]+)\*/g, '$1')
+    .replace(/[*`]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
 type CompanionResponse = {
   thread_id: string;
   reply: string;
@@ -128,7 +141,7 @@ export default function CompanionWorkspace({
         {messages.map((item, index) => (
           <article key={`${index}-${item.role}`} className={`max-w-[90%] rounded-2xl border p-4 text-sm leading-6 ${item.role === 'user' ? 'ml-auto border-[#4F319C] bg-[#4F319C] text-white' : 'border-[#E5EAF2] bg-[#F8FAFC] text-[#1F2937]'}`}>
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide opacity-70">{item.role === 'user' ? 'Kamu' : 'MinDive'}</p>
-            <p className="whitespace-pre-wrap">{item.message}</p>
+            <p className="whitespace-pre-wrap">{item.role === 'assistant' ? cleanAiDisplayText(item.message) : item.message}</p>
           </article>
         ))}
         {supportCta && (

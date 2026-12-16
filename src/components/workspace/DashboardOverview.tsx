@@ -49,6 +49,7 @@ type DashboardOverviewProps = {
   summary: DashboardSummary | null;
   recommendations: Recommendation[];
   range: '7' | '14' | '30';
+  rangeLoading?: boolean;
   todayCheckedIn: boolean;
   loading: boolean;
   onRangeChange: (range: '7' | '14' | '30') => void;
@@ -124,6 +125,7 @@ export default function DashboardOverview({
   summary,
   recommendations,
   range,
+  rangeLoading = false,
   todayCheckedIn,
   loading,
   onRangeChange,
@@ -156,6 +158,13 @@ export default function DashboardOverview({
   const targetDays = Math.max(1, summary?.consistency.required_for_active ?? 7);
   const progressDays = Math.min(recordedDays, targetDays);
   const baselinePct = Math.max(0, Math.min(100, Math.round((progressDays / targetDays) * 100)));
+  const activeDates = summary?.charts.mood.length
+    ? summary.charts.mood.map((point) => point.date)
+    : summary?.charts.energy_stress.length
+      ? summary.charts.energy_stress.map((point) => point.date)
+      : summary?.charts.sleep.map((point) => point.date) ?? [];
+  const trendStart = activeDates[0];
+  const trendEnd = activeDates[activeDates.length - 1];
 
   const progressWidth = (value: number | undefined, max: number) =>
     value == null ? '0%' : `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
@@ -561,8 +570,19 @@ export default function DashboardOverview({
             <section className={`${cardClass} p-5 sm:p-6`} aria-label="Tren kesejahteraan">
               <header className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-[#111827]">Tren Kesejahteraan</h2>
-                  <p className="mt-0.5 text-xs text-[#64748B]">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-lg font-bold text-[#111827]">Tren Kesejahteraan</h2>
+                    {rangeLoading ? (
+                      <span className="rounded-full bg-[#F5EEFF] px-2.5 py-0.5 text-[11px] font-semibold text-[#4F319C]">
+                        Memuat data…
+                      </span>
+                    ) : trendStart && trendEnd ? (
+                      <span className="rounded-full bg-[#F8FAFC] border border-[#E5EAF2] px-2.5 py-0.5 text-[11px] font-medium text-[#64748B]">
+                        {activeDates.length} catatan · {formatDate(trendStart)} – {formatDate(trendEnd)}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-xs text-[#64748B]">
                     Perkembangan suasana hati, energi, stres, dan durasi tidur selama {range} hari terakhir.
                   </p>
                 </div>
@@ -580,8 +600,9 @@ export default function DashboardOverview({
                         type="button"
                         role="tab"
                         aria-selected={selected}
+                        disabled={rangeLoading}
                         onClick={() => onRangeChange(option)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:cursor-wait ${
                           selected
                             ? 'bg-[#4F319C] text-white shadow-sm'
                             : 'text-[#52627A] hover:text-[#111827]'
@@ -594,26 +615,34 @@ export default function DashboardOverview({
                 </div>
               </header>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-3">
+              <div className={`mt-5 grid grid-cols-1 gap-4 transition-opacity duration-200 xl:grid-cols-3 ${rangeLoading ? 'pointer-events-none opacity-50' : 'opacity-100'}`}>
                 <ChartPanel title="Suasana Hati">
                   {summary.charts.mood.length ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart
                         data={summary.charts.mood}
-                        margin={{ top: 8, right: 8, bottom: 0, left: -18 }}
+                        margin={{ top: 8, right: 12, bottom: 0, left: -18 }}
                       >
                         <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
                         <XAxis
                           dataKey="date"
                           tickFormatter={formatDate}
+                          minTickGap={18}
+                          tickLine={false}
+                          axisLine={{ stroke: '#E2E8F0' }}
                           tick={{ fill: '#64748B', fontSize: 10 }}
                         />
                         <YAxis
                           domain={[1, 5]}
                           ticks={[1, 2, 3, 4, 5]}
+                          tickLine={false}
+                          axisLine={false}
                           tick={{ fill: '#64748B', fontSize: 10 }}
                         />
-                        <Tooltip labelFormatter={(label) => formatDate(String(label))} />
+                        <Tooltip
+                          contentStyle={{ borderRadius: 12, borderColor: '#DCE4EF', fontSize: 12 }}
+                          labelFormatter={(label) => formatDate(String(label))}
+                        />
                         <Line
                           type="monotone"
                           dataKey="value"
@@ -635,20 +664,28 @@ export default function DashboardOverview({
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart
                         data={summary.charts.energy_stress}
-                        margin={{ top: 8, right: 8, bottom: 0, left: -18 }}
+                        margin={{ top: 8, right: 12, bottom: 0, left: -18 }}
                       >
                         <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
                         <XAxis
                           dataKey="date"
                           tickFormatter={formatDate}
+                          minTickGap={18}
+                          tickLine={false}
+                          axisLine={{ stroke: '#E2E8F0' }}
                           tick={{ fill: '#64748B', fontSize: 10 }}
                         />
                         <YAxis
                           domain={[1, 5]}
                           ticks={[1, 2, 3, 4, 5]}
+                          tickLine={false}
+                          axisLine={false}
                           tick={{ fill: '#64748B', fontSize: 10 }}
                         />
-                        <Tooltip labelFormatter={(label) => formatDate(String(label))} />
+                        <Tooltip
+                          contentStyle={{ borderRadius: 12, borderColor: '#DCE4EF', fontSize: 12 }}
+                          labelFormatter={(label) => formatDate(String(label))}
+                        />
                         <Legend wrapperStyle={{ color: '#475569', fontSize: 10 }} />
                         <Line
                           type="monotone"
@@ -680,16 +717,27 @@ export default function DashboardOverview({
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={summary.charts.sleep}
-                        margin={{ top: 8, right: 8, bottom: 0, left: -18 }}
+                        margin={{ top: 8, right: 12, bottom: 0, left: -18 }}
                       >
                         <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" />
                         <XAxis
                           dataKey="date"
                           tickFormatter={formatDate}
+                          minTickGap={18}
+                          tickLine={false}
+                          axisLine={{ stroke: '#E2E8F0' }}
                           tick={{ fill: '#64748B', fontSize: 10 }}
                         />
-                        <YAxis domain={[0, 12]} tick={{ fill: '#64748B', fontSize: 10 }} />
-                        <Tooltip labelFormatter={(label) => formatDate(String(label))} />
+                        <YAxis
+                          domain={[0, 12]}
+                          tickLine={false}
+                          axisLine={false}
+                          tick={{ fill: '#64748B', fontSize: 10 }}
+                        />
+                        <Tooltip
+                          contentStyle={{ borderRadius: 12, borderColor: '#DCE4EF', fontSize: 12 }}
+                          labelFormatter={(label) => formatDate(String(label))}
+                        />
                         <Bar
                           dataKey="hours"
                           name="Jam tidur"

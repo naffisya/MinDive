@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import BrandLogo from '../components/shared/BrandLogo';
 
@@ -294,13 +295,55 @@ export default function LandingPage({
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#ECE9F3] bg-[#FAF9FC] py-12">
-        <div className="mx-auto flex max-w-screen-2xl flex-col items-center justify-between gap-6 px-6 lg:px-12 sm:flex-row text-[13px] font-medium text-[#64748B]">
-          <div className="flex items-center gap-3">
-            <BrandLogo className="h-7 w-7 object-contain" />
-            <p>MinDive · Wawasan Kesejahteraan Personal</p>
+      <footer className="border-t border-[#ECE9F3] bg-white/80">
+        <div className="mx-auto max-w-screen-2xl px-6 py-12 lg:px-12 lg:py-14">
+          <div className="grid gap-10 md:grid-cols-12">
+            <div className="space-y-4 md:col-span-5">
+              <div className="flex items-center gap-3">
+                <BrandLogo className="h-8 w-8 object-contain" />
+                <div>
+                  <p className="text-base font-extrabold tracking-tight text-[#21005E]">MinDive</p>
+                  <p className="text-xs font-medium text-[#64748B]">Wawasan Kesejahteraan Personal</p>
+                </div>
+              </div>
+              <p className="max-w-sm text-sm leading-6 text-[#52627A]">
+                Pendamping pemahaman pola kesejahteraan harian yang personal, observasional, dan menjaga privasi catatanmu.
+              </p>
+              <span className="inline-flex items-center rounded-full border border-[#E5DCFA] bg-[#F5EEFF] px-3.5 py-1 text-xs font-semibold text-[#4F319C]">
+                SDG 3 — Kehidupan Sehat dan Sejahtera
+              </span>
+            </div>
+
+            <div className="md:col-span-3">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4F319C]">Navigasi</p>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-[#475569]">
+                <li>
+                  <a href="#how-it-works" className="transition hover:text-[#4F319C]">Cara Kerja</a>
+                </li>
+                <li>
+                  <a href="#ai-safety" className="transition hover:text-[#4F319C]">Keamanan AI</a>
+                </li>
+                <li>
+                  <Link href="/login" className="transition hover:text-[#4F319C]">Masuk</Link>
+                </li>
+                <li>
+                  <Link href="/register" className="transition hover:text-[#4F319C]">Daftar</Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-4">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#4F319C]">Privasi &amp; Batasan</p>
+              <p className="mt-4 text-sm leading-6 text-[#52627A]">
+                MinDive adalah alat analisis pola kesejahteraan pribadi, bukan layanan diagnosis medis ataupun layanan darurat. Seluruh catatan pribadimu terlindungi dan tetap berada dalam kendalimu.
+              </p>
+            </div>
           </div>
-          <p className="bg-purple-50 px-4 py-1.5 rounded-full text-purple-700">SDG 3 — Kehidupan Sehat dan Sejahtera</p>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#ECE9F3] pt-6 text-xs text-[#64748B] sm:flex-row sm:items-center">
+            <p>© 2026 MinDive. Seluruh hak cipta dilindungi.</p>
+            <p>Privasi terjaga · Bukan diagnosis medis</p>
+          </div>
         </div>
       </footer>
     </div>
