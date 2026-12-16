@@ -19,8 +19,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Midnive',
+  title: 'MinDive',
   description: 'Kenali pola keseharian dan rawat wellbeing bersama MinDive.',
+  icons: {
+    icon: '/images/mindive-brand-logo.png',
+    shortcut: '/images/mindive-brand-logo.png',
+    apple: '/images/mindive-brand-logo.png',
+  },
 };
 
 export default function RootLayout({
