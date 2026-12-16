@@ -4,8 +4,6 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import BrandLogo from '../components/shared/BrandLogo';
-import MoodBlobCharacter from '../components/shared/MoodBlobCharacter';
-import { ThemeToggle } from '../components/shared/ThemeProvider';
 
 interface LandingProps {
   onStartCheckIn?: () => void;
@@ -13,31 +11,28 @@ interface LandingProps {
   onOpenWebApp?: () => void;
 }
 
-const LOOP_STEPS: (
-  | { number: string; character: 'calm' | 'happy'; description: string }
-  | { number: string; icon: string; description: string }
-)[] = [
+const LOOP_STEPS = [
   {
     number: '1. Catat',
-    character: 'happy',
+    image: '/images/mood-step-catat.png',
     description:
       'Pencatatan kondisi harian selama 2 menit dengan karakter Mood Blob 3D, pengaturan energi, durasi tidur, dan refleksi pribadi.',
   },
   {
     number: '2. Analisis',
-    icon: '✦',
+    image: '/images/mood-step-analisis.png',
     description:
       'Sistem analisis menyusun data dasar personal (n ≥ 7) dan mengenali perubahan awal pada pola kesejahteraan.',
   },
   {
     number: '3. Rekomendasi',
-    icon: '≡',
+    image: '/images/mood-step-rekomendasi.png',
     description:
       'Dapatkan saran pemulihan sederhana yang disesuaikan dengan pola stres dan tidurmu saat ini.',
   },
   {
     number: '4. Evaluasi',
-    icon: '↻',
+    image: '/images/mood-step-evaluasi.png',
     description:
       'Nilai apakah suatu tindakan membantumu agar rekomendasi berikutnya menyesuaikan hal yang paling efektif untukmu.',
   },
@@ -54,6 +49,7 @@ export default function LandingPage({
   const handleStartCheckIn = onStartCheckIn || (() => router.push('/workspace'));
   const handleExplorePatterns = onExplorePatterns || (() => router.push('/workspace'));
   const handleOpenWebApp = onOpenWebApp || (() => router.push('/workspace'));
+  const handleLogin = () => router.push('/login');
 
   return (
     <div className="min-h-screen bg-[#FAF9FC] text-[#111827] antialiased font-display">
@@ -76,7 +72,7 @@ export default function LandingPage({
             </a>
             <button
               type="button"
-              onClick={handleOpenWebApp}
+              onClick={handleLogin}
               className="transition hover:text-[#111827]"
             >
               Web App
@@ -84,13 +80,19 @@ export default function LandingPage({
           </nav>
 
           <div className="flex items-center gap-3">
-            <ThemeToggle compact />
             <button
               type="button"
-              onClick={handleOpenWebApp}
+              onClick={handleLogin}
               className="hidden rounded-full bg-[#2E1065] px-6 py-2.5 text-[13px] font-semibold text-white shadow-md shadow-purple-900/10 transition hover:bg-[#3B0764] md:inline-flex"
             >
               Open Web App
+            </button>
+            <button
+              type="button"
+              onClick={handleLogin}
+              className="hidden rounded-full border border-[#E5E1EC] px-5 py-2.5 text-[13px] font-semibold text-[#2E1065] transition hover:bg-[#F5F3FA] md:inline-flex"
+            >
+              Login
             </button>
             <button
               type="button"
@@ -121,11 +123,21 @@ export default function LandingPage({
             type="button"
             onClick={() => {
               setMobileMenuOpen(false);
-              handleOpenWebApp();
+              handleLogin();
             }}
             className="mt-1 w-full rounded-full bg-[#2E1065] px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-[#3B0764]"
           >
             Open Web App
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              handleLogin();
+            }}
+            className="mt-2 w-full rounded-full border border-[#E5E1EC] px-4 py-3 text-left text-sm font-semibold text-[#2E1065] transition hover:bg-[#F5F3FA]"
+          >
+            Login
           </button>
         </nav>
       </header>
@@ -191,40 +203,61 @@ export default function LandingPage({
         </section>
 
         {/* Closed-Loop Intelligence */}
-        <section id="how-it-works" className="bg-[#FAF9FC] py-24 md:py-32">
+        <section id="how-it-works" className="bg-[#FAF9FC] py-20 md:py-28">
           <div className="mx-auto max-w-screen-2xl px-6 lg:px-12">
-            <p className="text-center text-[11px] font-bold tracking-[0.2em] text-[#6D28D9] uppercase">
-              SIKLUS PEMAHAMAN YANG BERKELANJUTAN
-            </p>
-            <h2 className="mx-auto mt-3 max-w-3xl text-center text-[32px] font-extrabold tracking-[-0.02em] text-[#0F172A] sm:text-[42px] lg:text-[48px]">
-              Dari Catatan Harian hingga Pemulihan Adaptif
-            </h2>
+            <div className="rounded-[36px] bg-[#F1F0FB] p-6 sm:rounded-[44px] sm:p-10 lg:p-14">
+              <div className="mb-10 max-w-3xl sm:mb-14">
+                <p className="text-[11px] font-bold tracking-[0.2em] text-[#4F319C] uppercase">
+                  SIKLUS PEMAHAMAN YANG BERKELANJUTAN
+                </p>
+                <h2 className="mt-3 text-[32px] font-extrabold tracking-[-0.02em] text-[#111827] sm:text-[42px] lg:text-[48px]">
+                  Dari Catatan Harian hingga Pemulihan Adaptif
+                </h2>
+              </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[220px_220px]">
-              {LOOP_STEPS.map((item, index) => (
-                <div
-                  key={item.number}
-                  className={`group relative isolate overflow-hidden rounded-[28px] p-6 shadow-[0_10px_24px_rgba(36,38,61,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(36,38,61,0.16)] active:scale-[0.98] sm:p-8 ${['bg-[#AEE96A]', 'bg-[#FFD83D]', 'bg-[#FF8A3D]', 'bg-[#EA69A8]'][index]} ${index === 0 ? 'lg:row-span-2' : index === 3 ? 'lg:col-span-2' : ''}`}
-                >
-                  <span aria-hidden="true" className="absolute -right-10 -top-12 -z-10 h-40 w-40 rounded-full bg-white/25 transition-transform duration-500 group-hover:scale-125" />
-                  {'character' in item ? (
-                    <MoodBlobCharacter variant={item.character} className="h-14 w-14 object-contain transition-transform group-hover:scale-110" />
-                  ) : (
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-white/65 text-xl font-bold text-[#2E1065] shadow-sm transition-transform group-hover:scale-110`}>
-                      {item.icon}
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+                {LOOP_STEPS.map((item, index) => (
+                  <div
+                    key={item.number}
+                    className={`relative transition-transform duration-300 hover:-translate-y-1 active:scale-[0.98] ${
+                      index === 1 ? 'lg:translate-y-10' : index === 2 ? 'lg:-translate-y-3' : index === 3 ? 'lg:translate-y-5' : 'lg:translate-y-2'
+                    }`}
+                  >
+                    <div aria-hidden="true" className="absolute -top-3 left-1/2 z-10 -translate-x-1/2">
+                      <svg width="24" height="48" viewBox="0 0 24 48" fill="none" className="drop-shadow-sm">
+                        <path d="M12 2C8.68629 2 6 4.68629 6 8V36C6 40.4183 9.58172 44 14 44C18.4183 44 22 40.4183 22 36V12" stroke="#CBD5E1" strokeWidth="3" strokeLinecap="round"/>
+                        <path d="M14 12V36C14 38.2091 12.2091 40 10 40C7.79086 40 6 38.2091 6 36V8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8V32" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round"/>
+                      </svg>
                     </div>
-                  )}
-                  <div className={`mt-5 ${index === 0 ? 'lg:mt-auto' : ''}`}>
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#182137]/65">0{index + 1} / 04</p>
-                    <h3 className="mt-2 text-[20px] font-extrabold tracking-tight text-[#182137] sm:text-2xl">
-                      {item.number}
-                    </h3>
-                    <p className="mt-2 max-w-xl text-[14px] leading-[1.6] text-[#26334A]/85 lg:text-[15px]">
-                      {item.description}
-                    </p>
+
+                    <article className={`group flex h-full flex-col overflow-hidden rounded-[28px] p-5 pt-9 shadow-[0_12px_28px_rgba(36,38,61,0.10)] transition-shadow duration-300 hover:shadow-[0_18px_36px_rgba(36,38,61,0.16)] sm:rounded-[32px] sm:p-6 sm:pt-10 ${['bg-[#F1EAFE]', 'bg-[#EAE5FB]', 'bg-[#FFF0D7]', 'bg-[#FCE8F3]'][index]}`}>
+                      <h3 className="mb-4 text-lg font-extrabold tracking-tight text-[#182137]">
+                        {item.number}
+                      </h3>
+
+                      <div className="relative mb-5 flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-white/75 p-3">
+                        <Image
+                          src={item.image}
+                          alt=""
+                          width={400}
+                          height={400}
+                          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </div>
+
+                      <p className="text-[14px] leading-[1.6] text-[#26334A]/90">
+                        {item.description}
+                      </p>
+
+                      <div className="mt-auto pt-5">
+                        <span className="inline-flex h-6 items-center rounded-full bg-white/75 px-3 text-[10px] font-bold tracking-wide text-[#4F319C]">
+                          LANGKAH 0{index + 1}
+                        </span>
+                      </div>
+                    </article>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </section>
