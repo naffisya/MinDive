@@ -6,7 +6,6 @@ import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import AdminWorkspace from '../admin/AdminWorkspace';
 import BrandLogo from '../shared/BrandLogo';
 import MindiveLoadingScreen, { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
-import { ThemeToggle } from '../shared/ThemeProvider';
 import MoodBlobCharacter, {
   AVATAR_CHARACTER_OPTIONS,
   AvatarCharacterPicker,
@@ -276,7 +275,6 @@ function AuthPanel({ onAuthenticated, initialMode }: { onAuthenticated: (session
                 <BrandLogo className="h-10 w-10 object-contain" />
                 <span className="font-bold text-lg text-[#21005E]">MinDive</span>
               </Link>
-              <ThemeToggle compact />
             </div>
 
             <div className="flex flex-col items-center text-center my-auto py-6">
@@ -387,11 +385,6 @@ function AuthPanel({ onAuthenticated, initialMode }: { onAuthenticated: (session
                   {mode === 'login' ? 'Buat akun' : 'Masuk'}
                 </button>
               </p>
-              {mode === 'login' && (
-                <Link href="/dashboard?preview=1" className="mt-3 block text-xs text-[#64748B] hover:text-[#4F319C]">
-                  Lihat pratinjau dashboard →
-                </Link>
-              )}
             </footer>
           </div>
 
@@ -828,7 +821,7 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
 
   return (
     <main className="workspace-screen min-h-screen bg-[#FAF9FC] font-sans text-[#111827] lg:flex">
-      <aside className="hidden w-48 shrink-0 flex-col justify-between border-r border-[#E2E8F0] bg-white p-4 lg:flex xl:w-64 xl:p-6">
+      <aside className="sticky top-0 hidden h-screen max-h-screen w-48 shrink-0 self-start flex-col justify-between overflow-y-auto border-r border-[#E2E8F0] bg-white p-4 lg:flex xl:w-64 xl:p-6">
         <div>
           <a href="/" className="mb-8 flex items-center gap-3 text-[#111827] no-underline">
             <BrandLogo className="h-10 w-10 shrink-0 object-contain" />
@@ -859,7 +852,17 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
         </div>
 
         <div className="space-y-2.5">
-          <ThemeToggle className="w-full justify-center" />
+          {session && (
+            <button
+              type="button"
+              onClick={() => void logout()}
+              disabled={busy}
+              className="flex w-full items-center justify-between rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-xs font-semibold text-[#52627A] transition hover:bg-[#F8F9FA] hover:text-[#4F319C] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span>{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          )}
           <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] p-3">
             <button
               type="button"
@@ -878,9 +881,6 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
                 </span>
               </span>
             </button>
-            {session && (
-              <button type="button" onClick={() => void logout()} disabled={busy} aria-label={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} title={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} className="text-xs text-[#64748B] hover:text-[#4F319C]">↗</button>
-            )}
           </div>
         </div>
       </aside>
@@ -893,7 +893,6 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
               <span className="font-display text-lg font-bold">MinDive</span>
             </a>
             <div className="flex items-center gap-2">
-              <ThemeToggle compact />
               {session && (
                 <button type="button" onClick={() => void logout()} disabled={busy} className="rounded-full border border-[#DFE5EF] bg-white px-3 py-2 text-xs text-[#475569]">{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</button>
               )}
