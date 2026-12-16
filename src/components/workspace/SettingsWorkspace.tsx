@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import { apiRequest } from '../../lib/api';
+import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
 
 type Profile = {
   display_name: string;
@@ -65,11 +66,20 @@ export default function SettingsWorkspace() {
     }
   }
 
-  if (loading) return <p className="text-sm text-[#64748B]">Memuat profil…</p>;
-  if (!profile) return <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error || 'Profil tidak tersedia.'}</p>;
-
   return (
-    <div className="grid w-full gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
+    <MindiveLoadingTransition
+      loading={loading}
+      fullScreen={false}
+      message="Memuat profil…"
+      submessage="Mengambil preferensi dan status persetujuanmu"
+    >
+      {!profile && !loading && (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error || 'Profil tidak tersedia.'}
+        </p>
+      )}
+      {profile && (
+        <div className="grid w-full gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
       <form onSubmit={saveProfile} className={panelClass}>
         <h2 className="font-display text-xl font-bold tracking-tight text-[#111827] sm:text-2xl">Profil</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -110,6 +120,8 @@ export default function SettingsWorkspace() {
         </p>
         <Link href="/privacy" className="mt-4 inline-flex rounded-full border border-[#DCE4EF] bg-white px-4 py-2 text-sm font-semibold text-[#4F319C] transition hover:bg-[#F8FAFC]">Baca Kebijakan Privasi</Link>
       </section>
-    </div>
+        </div>
+      )}
+    </MindiveLoadingTransition>
   );
 }

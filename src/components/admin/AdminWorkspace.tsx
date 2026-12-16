@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { apiRequest, readApiSession } from '../../lib/api';
+import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
 import type { WorkspaceView } from '../workspace/WorkspaceApp';
 
 type AdminView = Extract<WorkspaceView, `admin${string}`>;
@@ -194,7 +195,13 @@ export default function AdminWorkspace({ view }: { view: AdminView }) {
     <div className="space-y-5 font-sans text-[#111827]">
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
-      {loading && <p className="text-sm text-[#94A3B8]">Memuat data admin…</p>}
+      <MindiveLoadingTransition
+        loading={loading}
+        fullScreen={false}
+        message="Memuat data admin…"
+        submessage="Mengambil metrik platform dan direktori"
+      >
+        <div className="space-y-5">
 
       {view === 'admin' && overview && (
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -300,6 +307,8 @@ export default function AdminWorkspace({ view }: { view: AdminView }) {
           <p className={`${panelClass} sm:col-span-2 xl:col-span-4`}>Gemini: {system.gemini_status ?? 'tidak diketahui'}{system.checked_at && ` · diperiksa ${new Date(system.checked_at).toLocaleString('id-ID')}`}</p>
         </section>
       )}
+        </div>
+      </MindiveLoadingTransition>
     </div>
   );
 }

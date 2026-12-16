@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../../lib/api';
 import BrandLogo from '../shared/BrandLogo';
+import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
 
 type SupportContent = {
   id: string;
@@ -39,18 +40,25 @@ export default function SupportIndexPage() {
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#64748B]">MinDive · Resources</p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#111827] sm:text-4xl">Support Center</h1>
           <p className="mt-2 text-sm leading-6 text-[#64748B]">Sumber edukasi dan dukungan yang dipublikasikan.</p>
-        <div className="mt-6 space-y-3">
-          {loading && <p className="text-sm text-[#64748B]">Memuat konten…</p>}
-          {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
-          {items.map((item) => (
-            <Link key={item.id} href={`/support/${item.slug}`} className="group block rounded-2xl border border-[#E5EAF2] bg-[#F8FAFC] p-5 transition hover:border-[#A78BFA] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8062C2]">
-              <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wide ${item.category === 'emergency_contact' ? 'bg-amber-100 text-amber-900' : 'bg-[#F0E8FF] text-[#4F319C]'}`}>{item.category.replaceAll('_', ' ')}</span>
-              <h2 className="mt-3 font-display text-lg font-bold text-[#111827] group-hover:text-[#4F319C]">{item.title}</h2>
-              {item.verified_at && <p className="mt-2 text-xs text-[#64748B]">Diverifikasi {new Date(item.verified_at).toLocaleDateString('id-ID')}</p>}
-            </Link>
-          ))}
-          {!loading && !error && items.length === 0 && <p className="rounded-2xl border border-dashed border-[#DCE4EF] bg-[#F8FAFC] p-5 text-sm text-[#64748B]">Belum ada konten dukungan terverifikasi yang tersedia.</p>}
-        </div>
+        <MindiveLoadingTransition
+          loading={loading}
+          fullScreen={false}
+          message="Memuat pusat bantuan…"
+          submessage="Menyiapkan panduan dan kontak terverifikasi"
+          className="mt-6"
+        >
+          <div className="space-y-3">
+            {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+            {items.map((item) => (
+              <Link key={item.id} href={`/support/${item.slug}`} className="group block rounded-2xl border border-[#E5EAF2] bg-[#F8FAFC] p-5 transition hover:border-[#A78BFA] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8062C2]">
+                <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wide ${item.category === 'emergency_contact' ? 'bg-amber-100 text-amber-900' : 'bg-[#F0E8FF] text-[#4F319C]'}`}>{item.category.replaceAll('_', ' ')}</span>
+                <h2 className="mt-3 font-display text-lg font-bold text-[#111827] group-hover:text-[#4F319C]">{item.title}</h2>
+                {item.verified_at && <p className="mt-2 text-xs text-[#64748B]">Diverifikasi {new Date(item.verified_at).toLocaleDateString('id-ID')}</p>}
+              </Link>
+            ))}
+            {!loading && !error && items.length === 0 && <p className="rounded-2xl border border-dashed border-[#DCE4EF] bg-[#F8FAFC] p-5 text-sm text-[#64748B]">Belum ada konten dukungan terverifikasi yang tersedia.</p>}
+          </div>
+        </MindiveLoadingTransition>
         </div>
         <p className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
           MinDive bukan layanan darurat. Jika kamu berada dalam bahaya langsung, hubungi layanan darurat setempat.

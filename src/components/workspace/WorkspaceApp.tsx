@@ -2,14 +2,22 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import AdminWorkspace from '../admin/AdminWorkspace';
 import BrandLogo from '../shared/BrandLogo';
+import MindiveLoadingScreen, { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
 import MoodBlobCharacter from '../shared/MoodBlobCharacter';
 import CompanionWorkspace, { FloatingCompanion } from './CompanionWorkspace';
 import DashboardOverview from './DashboardOverview';
 import OnboardingWorkspace from './OnboardingWorkspace';
 import SettingsWorkspace from './SettingsWorkspace';
+import {
+  WorkspaceIcon,
+  workspaceNavigation,
+  type WorkspaceView,
+} from './WorkspaceLoadingShell';
+
+export type { WorkspaceView };
 import {
   apiRequest,
   ApiSession,
@@ -141,45 +149,6 @@ const moodOptions: { label: string; score: number; tile: string; character: 'cal
   { label: 'Cemas', score: 2, tile: 'bg-[#FFECE3]', character: 'anxious' },
   { label: 'Stres', score: 1, tile: 'bg-[#FFECE3]', character: 'stressed' },
   { label: 'Terkuras', score: 1, tile: 'bg-[#EAF1FF]', character: 'drained' },
-];
-
-export type WorkspaceView =
-  | 'dashboard' | 'check-in' | 'journal' | 'insights' | 'warnings' | 'recovery'
-  | 'companion' | 'reflection' | 'support' | 'settings' | 'onboarding'
-  | 'admin' | 'admin-users' | 'admin-contents' | 'admin-reports' | 'admin-system'
-  | 'login' | 'register';
-function WorkspaceIcon({ view, className = 'h-[18px] w-[18px]' }: { view: WorkspaceView; className?: string }) {
-  const common = { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true as const };
-  switch (view) {
-    case 'dashboard': return <svg {...common}><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5v-7h-5v7h-5a1 1 0 0 1-1-1z" /></svg>;
-    case 'check-in': return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>;
-    case 'journal': return <svg {...common}><path d="M6 3.5h12a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5Z"/><path d="M7.5 8h8M7.5 12h8M7.5 16h5"/></svg>;
-    case 'insights': return <svg {...common}><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/><circle cx="19" cy="7" r="1"/></svg>;
-    case 'warnings': return <svg {...common}><path d="m12 3 9 17H3z"/><path d="M12 9v4M12 17h.01"/></svg>;
-    case 'recovery': return <svg {...common}><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/><path d="M12 3.5v1"/></svg>;
-    case 'companion': return <svg {...common}><path d="M12 3a8 8 0 0 0-4.5 14.6V21l4.5-2 4.5 2v-3.4A8 8 0 0 0 12 3Z"/><path d="M9 11h.01M15 11h.01M9.5 14s1 1 2.5 1 2.5-1 2.5-1"/></svg>;
-    case 'reflection': return <svg {...common}><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/></svg>;
-    case 'support': return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.8 1.3-1.8 2.7M12 17h.01"/></svg>;
-    case 'settings': return <svg {...common}><path d="M10 3.5h4l.55 2.2a6.9 6.9 0 0 1 1.45.84l2.15-.6 2 3.46-1.6 1.6a7 7 0 0 1 0 1.68l1.6 1.6-2 3.46-2.15-.6a6.9 6.9 0 0 1-1.45.84L14 20.2h-4l-.55-2.2A6.9 6.9 0 0 1 8 17.16l-2.15.6-2-3.46 1.6-1.6a7 7 0 0 1 0-1.68l-1.6-1.6 2-3.46 2.15.6a6.9 6.9 0 0 1 1.45-.84z"/><circle cx="12" cy="12" r="3.1"/></svg>;
-    default: return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>;
-  }
-}
-
-const workspaceNavigation: { label: string; view: WorkspaceView; href: string; icon: string; adminOnly?: boolean }[] = [
-  { label: 'Dashboard', view: 'dashboard', href: '/dashboard', icon: '⌂' },
-  { label: 'Daily Mind Check', view: 'check-in', href: '/check-in', icon: '⊕' },
-  { label: 'My Journal', view: 'journal', href: '/journal', icon: '♙' },
-  { label: 'Wellbeing Insight', view: 'insights', href: '/insights', icon: '▥' },
-  { label: 'Early Warning', view: 'warnings', href: '/warnings', icon: '!' },
-  { label: 'Recovery Plan', view: 'recovery', href: '/recovery', icon: '✦' },
-  { label: 'Weekly Reflection', view: 'reflection', href: '/reflection', icon: '◌' },
-  { label: 'Support Center', view: 'support', href: '/support', icon: '?' },
-  { label: 'Settings', view: 'settings', href: '/settings', icon: '⚙' },
-  { label: 'Admin Overview', view: 'admin', href: '/admin', icon: '▦', adminOnly: true },
-  { label: 'User Management', view: 'admin-users', href: '/admin/users', icon: '♧', adminOnly: true },
-  { label: 'Educational Content', view: 'admin-contents', href: '/admin/contents', icon: '▤', adminOnly: true },
-  { label: 'Report Management', view: 'admin-reports', href: '/admin/reports', icon: '▧', adminOnly: true },
-  { label: 'System Monitoring', view: 'admin-system', href: '/admin/system', icon: '◷', adminOnly: true },
 ];
 
 function localDate(date = new Date()) {
@@ -660,17 +629,6 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
     }, 'Kamu sudah keluar.');
   }
 
-  if (!previewInitialized) {
-    return <main className="min-h-screen bg-[#050505] p-8 text-sm text-[#94A3B8]">Menyiapkan workspace…</main>;
-  }
-  if (redirectDestination) {
-    return <main className="min-h-screen bg-[#050505] p-8 text-sm text-[#94A3B8]">Mengarahkan ke halaman yang sesuai…</main>;
-  }
-  if (!session) return <AuthPanel initialMode={view === 'register' ? 'register' : 'login'} onAuthenticated={(value) => void authenticate(value)} />;
-  if (view === 'onboarding') {
-    return <OnboardingWorkspace initialName={session.user.display_name} onComplete={completeOnboarding} />;
-  }
-
   const refresh = async () => {
     if (previewMode) {
       setNotice('Mode pratinjau menggunakan data contoh lokal.');
@@ -718,6 +676,57 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
     router.push(previewMode ? `${item.href}?preview=1` : item.href);
   }
 
+  const isStandaloneView = view === 'login' || view === 'register' || view === 'onboarding';
+  const isAdminRoute =
+    view === 'admin' ||
+    view === 'admin-users' ||
+    view === 'admin-contents' ||
+    view === 'admin-reports' ||
+    view === 'admin-system';
+  const isBootLoading = !previewInitialized || Boolean(redirectDestination);
+  const bootMessage = redirectDestination
+    ? 'Mengarahkan ke halaman yang sesuai…'
+    : 'Menyiapkan workspace…';
+  const bootSubmessage = redirectDestination
+    ? 'Sebentar lagi kamu sampai'
+    : 'Memeriksa sesi dan ruang pribadimu';
+
+  if (isStandaloneView || (!isBootLoading && !session)) {
+    const standaloneContent: ReactNode = !isBootLoading ? (
+      view === 'onboarding' && session ? (
+        <OnboardingWorkspace initialName={session.user.display_name} onComplete={completeOnboarding} />
+      ) : (
+        <AuthPanel
+          initialMode={view === 'register' ? 'register' : 'login'}
+          onAuthenticated={(value) => void authenticate(value)}
+        />
+      )
+    ) : null;
+
+    return (
+      <MindiveLoadingTransition
+        loading={isBootLoading}
+        fullScreen
+        message={bootMessage}
+        submessage={bootSubmessage}
+      >
+        {standaloneContent}
+      </MindiveLoadingTransition>
+    );
+  }
+
+  const showAdminNav = session ? session.user.role === 'admin' : isAdminRoute;
+  const visibleNavItems = workspaceNavigation.filter((item) =>
+    showAdminNav ? item.adminOnly : !item.adminOnly
+  );
+  const isSecondaryWorkspaceView =
+    view === 'check-in' ||
+    view === 'journal' ||
+    view === 'insights' ||
+    view === 'warnings' ||
+    view === 'recovery' ||
+    view === 'reflection';
+
   return (
     <main className="workspace-screen min-h-screen bg-[#FAF9FC] font-sans text-[#111827] lg:flex">
       <aside className="hidden w-48 shrink-0 flex-col justify-between border-r border-[#E2E8F0] bg-white p-4 lg:flex xl:w-64 xl:p-6">
@@ -730,7 +739,7 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
             </span>
           </a>
           <nav aria-label="Workspace navigation" className="flex flex-col gap-2">
-            {workspaceNavigation.filter((item) => item.adminOnly ? session.user.role === 'admin' : session.user.role !== 'admin').map((item) => {
+            {visibleNavItems.map((item) => {
               const active = view === item.view;
               return (
                 <button
@@ -752,13 +761,19 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
 
         <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8F9FA] p-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFD84E] to-[#FB923C] text-sm font-bold text-[#301400]">
-            {session.user.display_name.trim().charAt(0).toUpperCase() || 'U'}
+            {session ? (session.user.display_name.trim().charAt(0).toUpperCase() || 'U') : 'M'}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-semibold text-[#111827]">{session.user.display_name}</span>
-            <span className="block text-[10px] text-[#64748B]">{summary ? `Data dasar personal · ${summary.streak} hari beruntun` : 'Anggota MinDive'}</span>
+            <span className="block truncate text-xs font-semibold text-[#111827]">
+              {session ? session.user.display_name : 'MinDive'}
+            </span>
+            <span className="block text-[10px] text-[#64748B]">
+              {session ? (summary ? `Data dasar personal · ${summary.streak} hari beruntun` : 'Anggota MinDive') : 'Memeriksa sesi…'}
+            </span>
           </span>
-          <button type="button" onClick={() => void logout()} disabled={busy} aria-label={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} title={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} className="text-xs text-[#64748B] hover:text-[#4F319C]">↗</button>
+          {session && (
+            <button type="button" onClick={() => void logout()} disabled={busy} aria-label={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} title={previewMode ? 'Keluar dari pratinjau' : 'Keluar'} className="text-xs text-[#64748B] hover:text-[#4F319C]">↗</button>
+          )}
         </div>
       </aside>
 
@@ -769,7 +784,9 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
               <BrandLogo className="h-9 w-9 shrink-0 object-contain" />
               <span className="font-display text-lg font-bold">MinDive</span>
             </a>
-            <button type="button" onClick={() => void logout()} disabled={busy} className="rounded-full border border-[#DFE5EF] bg-white px-3 py-2 text-xs text-[#475569]">{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</button>
+            {session && (
+              <button type="button" onClick={() => void logout()} disabled={busy} className="rounded-full border border-[#DFE5EF] bg-white px-3 py-2 text-xs text-[#475569]">{previewMode ? 'Keluar dari pratinjau' : 'Keluar'}</button>
+            )}
           </header>
 
           {view !== 'dashboard' && view !== 'check-in' && view !== 'insights' && view !== 'recovery' && (
@@ -779,8 +796,8 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
                 <h1 className="mt-1 font-display text-2xl font-bold text-[#111827]">{pageTitles[view]}</h1>
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => void refresh()} disabled={loading} className="rounded-full border border-[#DFE5EF] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition hover:bg-[#F8F9FA]">
-                  {loading ? 'Memuat…' : 'Muat ulang'}
+                <button type="button" onClick={() => void refresh()} disabled={loading || isBootLoading || !session} className="rounded-full border border-[#DFE5EF] bg-white px-4 py-2 text-xs font-semibold text-[#475569] transition hover:bg-[#F8F9FA] disabled:cursor-not-allowed disabled:opacity-50">
+                  {loading || isBootLoading ? 'Memuat…' : 'Muat ulang'}
                 </button>
                 <button type="button" onClick={() => navigateTo('check-in')} className="rounded-full bg-[#4F319C] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#3E267F]">
                   Catat Kondisi Harian
@@ -796,16 +813,15 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
           )}
           {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">{error}</p>}
           {notice && <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-xs text-green-800">{notice}</p>}
-          {loading && <p className="text-xs text-[#64748B]">Memuat data kesejahteraan…</p>}
 
           {view === 'dashboard' && (
             <DashboardOverview
-              displayName={session.user.display_name}
+              displayName={session?.user.display_name ?? ''}
               summary={summary}
               recommendations={recommendations}
               range={range}
               todayCheckedIn={checkins.some((item) => item.checkin_date === localDate())}
-              loading={loading}
+              loading={isBootLoading || loading}
               onRangeChange={(nextRange) => void changeRange(nextRange)}
               onCheckin={() => navigateTo('check-in')}
               onInsights={() => navigateTo('insights')}
@@ -814,63 +830,106 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
             />
           )}
 
-          {(view === 'check-in' || view === 'journal') && (
-            <CheckinWorkspace
-              mode={view}
-              checkins={checkins}
-              activities={activities}
-              lifestyles={lifestyles}
-              editingCheckin={editingCheckin}
-              setEditingCheckin={setEditingCheckin}
-              editingLifestyle={editingLifestyle}
-              setEditingLifestyle={setEditingLifestyle}
-              busy={busy}
-              perform={perform}
-              refresh={refresh}
-            />
+          {isSecondaryWorkspaceView && (
+            <MindiveLoadingTransition
+              loading={isBootLoading || (loading && !summary)}
+              fullScreen={false}
+              message={isBootLoading ? bootMessage : 'Menyiapkan data ruangmu…'}
+              submessage={isBootLoading ? bootSubmessage : 'Mengambil catatan dan wawasan terbarumu'}
+            >
+              {!isBootLoading && session ? (
+                <>
+                  {(view === 'check-in' || view === 'journal') && (
+                    <CheckinWorkspace
+                      mode={view}
+                      checkins={checkins}
+                      activities={activities}
+                      lifestyles={lifestyles}
+                      editingCheckin={editingCheckin}
+                      setEditingCheckin={setEditingCheckin}
+                      editingLifestyle={editingLifestyle}
+                      setEditingLifestyle={setEditingLifestyle}
+                      busy={busy}
+                      perform={perform}
+                      refresh={refresh}
+                    />
+                  )}
+
+                  {view === 'insights' && (
+                    <InsightWorkspace
+                      insights={insights}
+                      checkins={checkins}
+                      selectedInsight={selectedInsight}
+                      setSelectedInsight={setSelectedInsight}
+                      busy={busy}
+                      perform={perform}
+                      refresh={refresh}
+                    />
+                  )}
+
+                  {view === 'warnings' && (
+                    <WarningWorkspace warnings={warnings} busy={busy} perform={perform} refresh={refresh} />
+                  )}
+
+                  {view === 'recovery' && (
+                    <RecoveryWorkspace
+                      plans={plans}
+                      recommendations={recommendations}
+                      latestInsight={insights[0] ?? null}
+                      busy={busy}
+                      perform={perform}
+                      refresh={refresh}
+                    />
+                  )}
+
+                  {view === 'reflection' && (
+                    <ReflectionWorkspace reflections={reflections} busy={busy} perform={perform} refresh={refresh} />
+                  )}
+                </>
+              ) : null}
+            </MindiveLoadingTransition>
           )}
 
-          {view === 'insights' && (
-            <InsightWorkspace
-              insights={insights}
-              checkins={checkins}
-              selectedInsight={selectedInsight}
-              setSelectedInsight={setSelectedInsight}
-              busy={busy}
-              perform={perform}
-              refresh={refresh}
-            />
+          {view === 'companion' && (
+            <MindiveLoadingTransition
+              loading={isBootLoading}
+              fullScreen={false}
+              minDurationMs={600}
+              message={bootMessage}
+              submessage={bootSubmessage}
+            >
+              {!isBootLoading && session ? <CompanionWorkspace /> : null}
+            </MindiveLoadingTransition>
           )}
 
-          {view === 'warnings' && (
-            <WarningWorkspace warnings={warnings} busy={busy} perform={perform} refresh={refresh} />
+          {view === 'settings' && (
+            isBootLoading || !session ? (
+              <MindiveLoadingScreen
+                fullScreen={false}
+                message={bootMessage}
+                submessage={bootSubmessage}
+              />
+            ) : (
+              <SettingsWorkspace />
+            )
           )}
 
-          {view === 'recovery' && (
-            <RecoveryWorkspace
-              plans={plans}
-              recommendations={recommendations}
-              latestInsight={insights[0] ?? null}
-              busy={busy}
-              perform={perform}
-              refresh={refresh}
-            />
-          )}
-
-          {view === 'reflection' && (
-            <ReflectionWorkspace reflections={reflections} busy={busy} perform={perform} refresh={refresh} />
-          )}
-
-          {view === 'companion' && <CompanionWorkspace />}
-          {view === 'settings' && <SettingsWorkspace />}
-          {(view === 'admin' || view === 'admin-users' || view === 'admin-contents' || view === 'admin-reports' || view === 'admin-system') && (
-            <AdminWorkspace view={view} />
+          {isAdminRoute && (
+            isBootLoading || !session ? (
+              <MindiveLoadingScreen
+                fullScreen={false}
+                message={bootMessage}
+                submessage={bootSubmessage}
+              />
+            ) : (
+              <AdminWorkspace view={view} />
+            )
           )}
         </div>
       </div>
 
       <nav aria-label="Mobile workspace navigation" className="fixed bottom-3 left-1/2 z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-[#DFE5EF] bg-white/95 p-1.5 shadow-xl backdrop-blur-xl lg:hidden">
-        {workspaceNavigation.filter((item) => item.adminOnly ? session.user.role === 'admin' : session.user.role !== 'admin').map((item) => {
+        {visibleNavItems.map((item) => {
           const active = view === item.view;
           return (
             <button
@@ -888,7 +947,7 @@ export default function WorkspaceApp({ view }: { view: WorkspaceView }) {
           );
         })}
       </nav>
-      {view !== 'companion' && <FloatingCompanion previewOnly={previewMode} />}
+      {view !== 'companion' && !isBootLoading && session && <FloatingCompanion previewOnly={previewMode} />}
     </main>
   );
 }

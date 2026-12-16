@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { MindiveLoadingTransition } from '../shared/MindiveLoadingScreen';
 import MoodBlobCharacter from '../shared/MoodBlobCharacter';
 
 type Insight = {
@@ -99,12 +100,14 @@ export default function DashboardOverview({
   const firstRecommendation = recommendations[0];
   const progressWidth = (value: number | undefined, max: number) => value == null ? '0%' : `${Math.max(0, Math.min(100, value / max * 100))}%`;
 
-  if (loading && !summary) {
-    return <div className="space-y-5" aria-label="Memuat ringkasan" aria-busy="true"><div className="h-24 animate-pulse rounded-2xl bg-slate-100"/><div className="grid gap-4 lg:grid-cols-3">{[0,1,2].map((item) => <div key={item} className="h-56 animate-pulse rounded-2xl bg-slate-100" />)}</div></div>;
-  }
-
   return (
-    <div className="space-y-6 font-sans text-[#111827]">
+    <MindiveLoadingTransition
+      loading={loading && !summary}
+      fullScreen={false}
+      message="Menyiapkan ringkasan wellbeing…"
+      submessage="Menghitung streak, grafik, dan wawasan terbarumu"
+    >
+      <div className="space-y-6 font-sans text-[#111827]">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[11px] font-bold tracking-[0.1em] text-[#64748B]">{dateLabel}{summary ? ` · ${summary.streak} HARI BERUNTUN` : ''}</p>
@@ -183,6 +186,7 @@ export default function DashboardOverview({
         </details>
         <p className="text-[11px] text-[#64748B]">MinDive bukan alat diagnosis medis. Wawasan merangkum catatanmu dan tidak menyatakan hubungan sebab-akibat.</p>
       </>}
-    </div>
+      </div>
+    </MindiveLoadingTransition>
   );
 }
